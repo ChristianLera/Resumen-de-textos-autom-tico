@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TextSum Pro | Resumen Automático de Textos con IA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Los estilos de drag & drop ahora están SOLO en style.css -->
+</head>
+<body>
+    <div class="header">
+        <h1>TextSum <span>Pro</span></h1>
+        <p>Sistema profesional de resumen automático de textos con inteligencia artificial</p>
+        <div class="badge-container">
+            <span class="badge">🤖 9 Modelos IA</span>
+            <span class="badge">📊 Resumen Proporcional</span>
+            <span class="badge">🌐 Extracción Web</span>
+            <span class="badge">📑 Exportación PDF/ZIP</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('individual')">📄 Resumen Individual</button>
+            <button class="tab-btn" onclick="showTab('batch')">📚 Procesamiento por Lotes</button>
+            <button class="tab-btn" onclick="showTab('hierarchical')">📊 Resumen Jerárquico</button>
+            <button class="tab-btn" onclick="showTab('folder')">📁 Carpeta Completa</button>
+            <button class="tab-btn" onclick="showTab('compare')">🔄 Comparar Modelos</button>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- TAB 1: RESUMEN INDIVIDUAL -->
+        <!-- ============================================ -->
+        <div id="tab-individual" class="tab-content active">
+            <div class="main-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="icon">✏️</span>
+                        <div>
+                            <h2>Entrada de Texto</h2>
+                            <p>Pega tu texto para generar un resumen inteligente</p>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>🤖 Modelo de IA</label>
+                        <select id="modeloSelect">
+                            <optgroup label="🚀 Modelos Rápidos">
+                                <option value="t5_small">⚡ T5-Small - Muy rápido (3⭐)</option>
+                                <option value="textrank">📋 TextRank - Extractivo, sin GPU (3⭐)</option>
+                            </optgroup>
+                            <optgroup label="🎯 Modelos de Calidad">
+                                <option value="bart_cnn" selected>🎯 BART-Large-CNN - Excelente calidad (5⭐)</option>
+                                <option value="pegasus">🌟 Pegasus-CNN - Calidad excepcional (5⭐)</option>
+                                <option value="t5_base">📊 T5-Base - Balance calidad/velocidad (4⭐)</option>
+                            </optgroup>
+                            <optgroup label="📚 Modelos para Textos Largos">
+                                <option value="long_t5">📖 LongT5 - Hasta 16k tokens (4⭐)</option>
+                                <option value="led_large">📑 LED-Large - Hasta 16k tokens (4⭐)</option>
+                                <option value="bigbird_pegasus">🦜 BigBird-Pegasus - Hasta 4k tokens (4⭐)</option>
+                            </optgroup>
+                            <optgroup label="🔧 Modelos Experimentales">
+                                <option value="gpt2">🤖 GPT-2 - Generativo (3⭐)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>📏 Proporción del Resumen (% del texto original)</label>
+                        <select id="longitudSelect">
+                            <option value="0.2">20% del texto original (Muy corto)</option>
+                            <option value="0.3">30% del texto original</option>
+                            <option value="0.4" selected>40% del texto original (Recomendado)</option>
+                            <option value="0.5">50% del texto original</option>
+                            <option value="0.6">60% del texto original (Largo)</option>
+                            <option value="0.7">70% del texto original</option>
+                            <option value="0.8">80% del texto original (Muy largo)</option>
+                        </select>
+                    </div>
+                    <textarea id="textoInput" rows="12" placeholder="Pega tu texto aquí (mínimo 50 caracteres)..."></textarea>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="resumirTexto()">✨ Generar Resumen</button>
+                        <button class="btn btn-secondary" onclick="limpiarIndividual()">🗑️ Limpiar</button>
+                    </div>
+                </div>
+
+                <!-- Fuentes Externas -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="icon">🌐</span>
+                        <div>
+                            <h2>Fuentes Externas</h2>
+                            <p>Resume desde URL o archivo local</p>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>🤖 Modelo para URL</label>
+                        <select id="modeloUrlSelect">
+                            <optgroup label="🚀 Modelos Rápidos">
+                                <option value="t5_small">⚡ T5-Small - Muy rápido</option>
+                                <option value="textrank">📋 TextRank - Extractivo, sin límite</option>
+                            </optgroup>
+                            <optgroup label="🎯 Modelos de Calidad">
+                                <option value="bart_cnn" selected>🎯 BART-Large-CNN - Excelente calidad</option>
+                                <option value="pegasus">🌟 Pegasus-CNN - Calidad excepcional</option>
+                                <option value="t5_base">📊 T5-Base - Balance</option>
+                            </optgroup>
+                            <optgroup label="📚 Modelos para Textos Largos">
+                                <option value="long_t5">📖 LongT5 - Hasta 16k tokens</option>
+                                <option value="led_large">📑 LED-Large - Hasta 16k tokens</option>
+                                <option value="bigbird_pegasus">🦜 BigBird-Pegasus</option>
+                            </optgroup>
+                            <optgroup label="🔧 Modelos Experimentales">
+                                <option value="gpt2">🤖 GPT-2 - Generativo</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>📏 Proporción para URL</label>
+                        <select id="longitudUrlSelect">
+                            <option value="0.2">20% del texto original (Corto)</option>
+                            <option value="0.3">30%</option>
+                            <option value="0.4" selected>40% (Recomendado)</option>
+                            <option value="0.5">50%</option>
+                            <option value="0.6">60% (Largo)</option>
+                            <option value="0.7">70%</option>
+                            <option value="0.8">80% (Muy largo)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>🔗 URL del artículo</label>
+                        <input type="text" id="urlInput" placeholder="https://ejemplo.com/articulo">
+                    </div>
+                    <button class="btn btn-primary" onclick="resumirURL()">🌐 Extraer y Resumir</button>
+                    
+                    <hr>
+                    
+                    <div class="form-group">
+                        <label>🤖 Modelo para Archivo</label>
+                        <select id="modeloArchivoSelect">
+                            <optgroup label="🚀 Modelos Rápidos">
+                                <option value="t5_small">⚡ T5-Small - Muy rápido</option>
+                                <option value="textrank">📋 TextRank - Extractivo, sin límite</option>
+                            </optgroup>
+                            <optgroup label="🎯 Modelos de Calidad">
+                                <option value="bart_cnn" selected>🎯 BART-Large-CNN - Excelente calidad</option>
+                                <option value="pegasus">🌟 Pegasus-CNN - Calidad excepcional</option>
+                                <option value="t5_base">📊 T5-Base - Balance</option>
+                            </optgroup>
+                            <optgroup label="📚 Modelos para Textos Largos">
+                                <option value="long_t5">📖 LongT5 - Hasta 16k tokens</option>
+                                <option value="led_large">📑 LED-Large - Hasta 16k tokens</option>
+                                <option value="bigbird_pegasus">🦜 BigBird-Pegasus</option>
+                            </optgroup>
+                            <optgroup label="🔧 Modelos Experimentales">
+                                <option value="gpt2">🤖 GPT-2 - Generativo</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>📏 Proporción para Archivo</label>
+                        <select id="longitudArchivoSelect">
+                            <option value="0.2">20% del texto original</option>
+                            <option value="0.3">30%</option>
+                            <option value="0.4" selected>40% (Recomendado)</option>
+                            <option value="0.5">50%</option>
+                            <option value="0.6">60%</option>
+                            <option value="0.7">70%</option>
+                            <option value="0.8">80%</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>📁 Subir archivo (TXT o PDF)</label>
+                        <input type="file" id="archivoInput" accept=".txt,.pdf">
+                    </div>
+                    <button class="btn btn-primary" onclick="resumirArchivo()">📄 Procesar Archivo</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- TAB 2: PROCESAMIENTO POR LOTES -->
+        <!-- ============================================ -->
+        <div id="tab-batch" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="icon">📚</span>
+                    <div>
+                        <h2>Procesamiento por Lotes</h2>
+                        <p>Sube archivos (PDF/TXT), añade URLs o textos - Todo en uno</p>
+                    </div>
+                </div>
+                
+                <div class="main-grid" style="grid-template-columns: 1fr 1fr; gap: 28px;">
+                    <div>
+                        <div class="form-group">
+                            <label>🤖 Modelo de IA</label>
+                            <select id="batchModelo" onchange="mostrarInfoModelo()">
+                                <optgroup label="🚀 Modelos Rápidos">
+                                    <option value="t5_small">⚡ T5-Small - Muy rápido (3⭐)</option>
+                                    <option value="textrank">📋 TextRank - Extractivo (3⭐)</option>
+                                </optgroup>
+                                <optgroup label="🎯 Modelos de Calidad">
+                                    <option value="bart_cnn" selected>🎯 BART-Large-CNN - Excelente (5⭐)</option>
+                                    <option value="pegasus">🌟 Pegasus-CNN - Excepcional (5⭐)</option>
+                                    <option value="t5_base">📊 T5-Base - Balance (4⭐)</option>
+                                </optgroup>
+                                <optgroup label="📚 Modelos para Textos Largos">
+                                    <option value="long_t5">📖 LongT5 - Hasta 16k tokens (4⭐)</option>
+                                    <option value="led_large">📑 LED-Large - Hasta 16k tokens (4⭐)</option>
+                                    <option value="bigbird_pegasus">🦜 BigBird-Pegasus - Hasta 4k tokens (4⭐)</option>
+                                </optgroup>
+                                <optgroup label="🔧 Modelos Experimentales">
+                                    <option value="gpt2">🤖 GPT-2 - Generativo (3⭐)</option>
+                                </optgroup>
+                            </select>
+                            <div id="infoModeloBatch" style="font-size: 12px; color: #64748b; margin-top: 5px;">🎯 BART: Excelente calidad (~5-10s/ítem)</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>📏 Proporción del Resumen</label>
+                            <select id="longitudBatchSelect">
+                                <option value="0.2">20% del texto original (Muy corto)</option>
+                                <option value="0.3">30%</option>
+                                <option value="0.4" selected>40% (Recomendado)</option>
+                                <option value="0.5">50%</option>
+                                <option value="0.6">60% (Largo)</option>
+                                <option value="0.7">70%</option>
+                                <option value="0.8">80% (Muy largo)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>📁 Archivos (PDF/TXT) - Arrastra o haz clic</label>
+                            <div id="dropZone" class="drop-zone">
+                                <div style="font-size: 32px; margin-bottom: 8px;">📂</div>
+                                <div style="color: #64748b; font-size: 13px;">Arrastra y suelta archivos aquí</div>
+                                <div style="color: #94a3b8; font-size: 11px; margin-top: 4px;">PDF o TXT | Máx 50MB por archivo</div>
+                                <input type="file" id="batchFileInput" multiple accept=".pdf,.txt" style="display: none;">
+                            </div>
+                            <div id="fileListContainer" class="file-list-container"></div>
+                            <div style="font-size: 12px; color: #64748b;"><span id="fileCount">0</span> archivo(s) seleccionado(s)</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>🔗 URLs (una por línea)</label>
+                            <textarea id="batchUrlsInput" class="batch-textarea" rows="3" placeholder="https://ejemplo.com/articulo1&#10;https://ejemplo.com/articulo2&#10;www.otra-pagina.com"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>📝 Textos largos (uno por línea, mínimo 50 caracteres)</label>
+                            <textarea id="batchTextosInput" class="batch-textarea" rows="3" placeholder="Escribe o pega textos largos aquí... Cada línea será un item independiente"></textarea>
+                        </div>
+                        
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="procesarBatch()" id="batchProcesarBtn">🚀 Procesar Lote</button>
+                            <button class="btn btn-danger" onclick="cancelarBatch()" id="batchCancelarBtn" style="display: none;">🛑 Cancelar</button>
+                            <button class="btn btn-secondary" onclick="limpiarLotes()">🗑️ Limpiar</button>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="progress-bar">
+                            <div id="batchProgressFill" class="progress-fill" style="width: 0%;">0%</div>
+                        </div>
+                        <p id="batchProgressText" style="text-align: center; font-size: 13px; color: #64748b;">Esperando para comenzar...</p>
+                        
+                        <div id="batchStats" style="display: none; background: #f8fafc; border-radius: 12px; padding: 12px; margin-bottom: 20px;">
+                            <div style="display: flex; gap: 15px; justify-content: space-around; flex-wrap: wrap;">
+                                <div><strong>📊 Total:</strong> <span id="statTotal">0</span></div>
+                                <div><strong>✅ Éxito:</strong> <span id="statExito">0</span></div>
+                                <div><strong>❌ Error:</strong> <span id="statError">0</span></div>
+                                <div><strong>⏳ Pendiente:</strong> <span id="statPendiente">0</span></div>
+                            </div>
+                        </div>
+                        
+                        <div id="batchResultados" style="max-height: 500px; overflow-y: auto;"></div>
+                        
+                        <div class="btn-group" style="margin-top: 20px;" id="batchExportBtns" style="display: none;">
+                            <button class="btn btn-success" onclick="exportarBatchCSV()">📊 Exportar CSV</button>
+                            <button class="btn btn-success" onclick="exportarBatchJSON()">📋 Exportar JSON</button>
+                            <button class="btn btn-success" onclick="exportarBatchZIP()">📦 Exportar ZIP (PDFs)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- TAB 3: RESUMEN JERÁRQUICO -->
+        <!-- ============================================ -->
+        <div id="tab-hierarchical" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="icon">📊</span>
+                    <div>
+                        <h2>Resumen Jerárquico</h2>
+                        <p>Genera resúmenes en múltiples niveles: 20% a 80% (selecciona los que quieras)</p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>🤖 Modelo de IA</label>
+                    <select id="hierModelo">
+                        <optgroup label="🚀 Modelos Rápidos">
+                            <option value="t5_small">⚡ T5-Small - Muy rápido (3⭐)</option>
+                            <option value="textrank">📋 TextRank - Extractivo, sin GPU (3⭐)</option>
+                        </optgroup>
+                        <optgroup label="🎯 Modelos de Calidad">
+                            <option value="bart_cnn" selected>🎯 BART-Large-CNN - Excelente calidad (5⭐)</option>
+                            <option value="pegasus">🌟 Pegasus-CNN - Calidad excepcional (5⭐)</option>
+                            <option value="t5_base">📊 T5-Base - Balance calidad/velocidad (4⭐)</option>
+                        </optgroup>
+                        <optgroup label="📚 Modelos para Textos Largos">
+                            <option value="long_t5">📖 LongT5 - Hasta 16k tokens (4⭐)</option>
+                            <option value="led_large">📑 LED-Large - Hasta 16k tokens (4⭐)</option>
+                            <option value="bigbird_pegasus">🦜 BigBird-Pegasus - Hasta 4k tokens (4⭐)</option>
+                        </optgroup>
+                        <optgroup label="🔧 Modelos Experimentales">
+                            <option value="gpt2">🤖 GPT-2 - Generativo (3⭐)</option>
+                        </optgroup>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>📏 Selecciona los niveles de resumen que deseas generar</label>
+                    <div class="niveles-container">
+                        <label><input type="checkbox" name="nivelJerarquico" value="0.2" checked> 20% (Muy corto)</label>
+                        <label><input type="checkbox" name="nivelJerarquico" value="0.3"> 30%</label>
+                        <label><input type="checkbox" name="nivelJerarquico" value="0.4" checked> 40% (Recomendado)</label>
+                        <label><input type="checkbox" name="nivelJerarquico" value="0.5"> 50%</label>
+                        <label><input type="checkbox" name="nivelJerarquico" value="0.6" checked> 60% (Largo)</label>
+                        <label><input type="checkbox" name="nivelJerarquico" value="0.7"> 70%</label>
+                        <label><input type="checkbox" name="nivelJerarquico" value="0.8"> 80% (Muy largo)</label>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="seleccionarTodosLosNiveles()">🔄 Seleccionar todos</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="seleccionarNivelesDefault()">⭐ Restablecer (20/40/60)</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>📄 Texto largo (mínimo 100 caracteres)</label>
+                    <textarea id="hierTexto" rows="8" placeholder="Ingresa un texto largo para generar resúmenes en múltiples niveles..."></textarea>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="resumirJerarquico()">🎯 Generar Resumen Jerárquico</button>
+                    <button class="btn btn-secondary" onclick="limpiarJerarquico()">🗑️ Limpiar</button>
+                    <button class="btn btn-success" id="exportarJerarquicoZipBtn" style="display: none;" onclick="exportarJerarquicoZIP()">📦 Exportar todos los niveles a ZIP</button>
+                </div>
+                
+                <div id="hierResultados" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- TAB 4: CARPETA COMPLETA -->
+        <!-- ============================================ -->
+        <div id="tab-folder" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="icon">📁</span>
+                    <div>
+                        <h2>Procesar Carpeta Completa</h2>
+                        <p>Resume todos los documentos TXT y PDF de una carpeta</p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>🤖 Modelo de IA</label>
+                    <select id="folderModelo">
+                        <optgroup label="🚀 Modelos Rápidos">
+                            <option value="t5_small">⚡ T5-Small - Muy rápido (3⭐)</option>
+                            <option value="textrank">📋 TextRank - Extractivo (3⭐)</option>
+                        </optgroup>
+                        <optgroup label="🎯 Modelos de Calidad">
+                            <option value="bart_cnn" selected>🎯 BART-Large-CNN - Excelente (5⭐)</option>
+                            <option value="pegasus">🌟 Pegasus-CNN - Excepcional (5⭐)</option>
+                            <option value="t5_base">📊 T5-Base - Balance (4⭐)</option>
+                        </optgroup>
+                        <optgroup label="📚 Modelos para Textos Largos">
+                            <option value="long_t5">📖 LongT5 - Hasta 16k tokens (4⭐)</option>
+                            <option value="led_large">📑 LED-Large - Hasta 16k tokens (4⭐)</option>
+                            <option value="bigbird_pegasus">🦜 BigBird-Pegasus - Hasta 4k tokens (4⭐)</option>
+                        </optgroup>
+                        <optgroup label="🔧 Modelos Experimentales">
+                            <option value="gpt2">🤖 GPT-2 - Generativo (3⭐)</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>📏 Proporción del Resumen</label>
+                    <select id="longitudSelectFolder">
+                        <option value="0.2">20% del texto original (Muy corto)</option>
+                        <option value="0.3">30%</option>
+                        <option value="0.4" selected>40% (Recomendado)</option>
+                        <option value="0.5">50%</option>
+                        <option value="0.6">60% (Largo)</option>
+                        <option value="0.7">70%</option>
+                        <option value="0.8">80% (Muy largo)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>📂 Ruta de la carpeta</label>
+                    <input type="text" id="folderPath" placeholder="C:/ruta/de/la/carpeta">
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="procesarCarpeta()">🚀 Procesar Carpeta</button>
+                    <button class="btn btn-secondary" onclick="limpiarCarpeta()">🗑️ Limpiar</button>
+                </div>
+                <div id="folderResultados" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- TAB 5: COMPARAR MODELOS -->
+        <!-- ============================================ -->
+        <div id="tab-compare" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="icon">🔄</span>
+                    <div>
+                        <h2>Comparar Modelos</h2>
+                        <p>Ejecuta todos los 9 modelos en el mismo texto y compara resultados</p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>📄 Texto de prueba (mínimo 100 caracteres)</label>
+                    <textarea id="compareTexto" rows="8" placeholder="Ingresa el texto que quieres resumir con todos los modelos..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>📏 Proporción del Resumen para todos los modelos</label>
+                    <select id="longitudCompareSelect">
+                        <option value="0.2">20% del texto original (Muy corto)</option>
+                        <option value="0.3">30% del texto original</option>
+                        <option value="0.4" selected>40% del texto original (Recomendado)</option>
+                        <option value="0.5">50% del texto original</option>
+                        <option value="0.6">60% del texto original (Largo)</option>
+                        <option value="0.7">70% del texto original</option>
+                        <option value="0.8">80% del texto original (Muy largo)</option>
+                    </select>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="compararTodosModelos()">🔍 Comparar los 9 Modelos</button>
+                    <button class="btn btn-secondary" onclick="limpiarComparar()">🗑️ Limpiar</button>
+                </div>
+                <div id="compareResultados" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- RESULTADOS GLOBALES -->
+        <!-- ============================================ -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">📌</span>
+                <div>
+                    <h2>Resultados</h2>
+                    <p>Resúmenes generados por el sistema</p>
+                </div>
+            </div>
+            <div id="resultadoArea">
+                <div class="result-container">
+                    <div class="result-text" style="color: #94a3b8; text-align: center;">
+                        Selecciona una opción para comenzar...
+                    </div>
+                </div>
+            </div>
+            
+            <div id="progressContainer" style="display: none; margin-top: 20px;">
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill" style="width: 0%;">0%</div>
+                </div>
+                <p id="progressText" style="text-align: center; margin-top: 10px; font-size: 14px; color: #64748b;">Procesando...</p>
+            </div>
+            
+            <div style="margin-top: 16px;">
+                <button class="btn btn-success" id="exportarPdfBtn" style="display: none;" onclick="exportarPDF()">📑 Exportar a PDF</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>TextSum Pro | Desarrollado con Flask, Transformers y Sumy | 9 Modelos de IA | Exportación PDF/CSV/JSON/ZIP</p>
+        </div>
+    </div>
+
+    <div class="loader-overlay" id="loader">
+        <div class="loader-card">
+            <div class="spinner"></div>
+            <p>Procesando... esto puede tomar unos segundos</p>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- SCRIPTS -->
+    <!-- ============================================ -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/individual.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/batch.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/hierarchical.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/folder.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/compare.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/exports.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/limpiar.js') }}"></script>
+
+    <script>
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            if (window.event && window.event.target) window.event.target.classList.add('active');
+        }
+        
+        function mostrarInfoModelo() {
+            const modelo = document.getElementById('batchModelo').value;
+            const infoMap = {
+                't5_small': '⚡ T5-Small: Muy rápido (~2-3s/ítem)',
+                'textrank': '📋 TextRank: Extractivo (~1-2s/ítem)',
+                'bart_cnn': '🎯 BART: Excelente calidad (~5-10s/ítem)',
+                'pegasus': '🌟 Pegasus: Calidad excepcional (~8-15s/ítem)',
+                't5_base': '📊 T5-Base: Balance (~5-8s/ítem)',
+                'long_t5': '📖 LongT5: Ideal para textos largos (~10-15s)',
+                'led_large': '📑 LED-Large: Hasta 16k tokens (~10-15s)',
+                'bigbird_pegasus': '🦜 BigBird-Pegasus: Contexto 4k tokens (~8-12s)',
+                'gpt2': '🤖 GPT-2: Generativo experimental (~5-10s)'
+            };
+            const infoDiv = document.getElementById('infoModeloBatch');
+            if (infoDiv) infoDiv.innerHTML = infoMap[modelo] || 'Selecciona un modelo';
+        }
+        
+        // Funciones para jerárquico
+        function seleccionarTodosLosNiveles() {
+            const checkboxes = document.querySelectorAll('input[name="nivelJerarquico"]');
+            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+            checkboxes.forEach(cb => cb.checked = !allChecked);
+        }
+        
+        function seleccionarNivelesDefault() {
+            const nivelesDefault = ['0.2', '0.4', '0.6'];
+            const checkboxes = document.querySelectorAll('input[name="nivelJerarquico"]');
+            checkboxes.forEach(cb => {
+                cb.checked = nivelesDefault.includes(cb.value);
+            });
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("DOM cargado, inicializando batch...");
+            if (typeof inicializarBatchUnificado === 'function') {
+                inicializarBatchUnificado();
+            }
+        });
+    </script>
+</body>
+</html>

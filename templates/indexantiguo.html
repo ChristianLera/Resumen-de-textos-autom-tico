@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TextSum Pro | Resumen Automático de Textos con IA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #1a1a2e;
+            line-height: 1.5;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 48px 24px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .header h1 span {
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .badge-container {
+            margin-top: 20px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            margin: 0 6px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+            border-bottom: 2px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .tab-btn:hover {
+            color: #2a5298;
+            background: #f1f5f9;
+        }
+
+        .tab-btn.active {
+            color: #2a5298;
+            border-bottom: 3px solid #2a5298;
+            background: transparent;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            padding: 28px;
+            margin-bottom: 28px;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .card-header .icon {
+            font-size: 1.8rem;
+        }
+
+        .card-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .card-header p {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+            margin-bottom: 28px;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        textarea, input[type="text"], input[type="file"], select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            background: #fafbfc;
+        }
+
+        textarea:focus, input:focus, select:focus {
+            outline: none;
+            border-color: #2a5298;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(42,82,152,0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            font-family: 'SF Mono', 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(42,82,152,0.3);
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .result-container {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .result-badges {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .result-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: white;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+        }
+
+        .result-badge-info {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: none;
+        }
+
+        .result-badge-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: none;
+        }
+
+        .result-text {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            line-height: 1.7;
+            color: #1e293b;
+            font-size: 0.95rem;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .result-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #1e3c72;
+            word-break: break-word;
+        }
+
+        .result-original-preview {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .model-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s ease;
+        }
+
+        .model-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .model-name {
+            font-weight: 700;
+            color: #1e3c72;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .model-type {
+            font-size: 0.7rem;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+
+        .model-summary {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #334155;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e2e8f0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 16px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1e3c72, #2a5298);
+            border-radius: 15px;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .loader-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loader-card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            text-align: center;
+            min-width: 280px;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid #e2e8f0;
+            border-top-color: #2a5298;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            padding: 24px;
+            color: #64748b;
+            font-size: 0.8rem;
+            border-top: 1px solid #e2e8f0;
+            margin-top: 32px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        hr {
+            margin: 20px 0;
+            border: none;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .text-muted {
+            color: #64748b;
+            font-size: 0.75rem;
+        }
+
+        details summary {
+            cursor: pointer;
+            color: #2a5298;
+            font-size: 13px;
+        }
+
+        details summary:hover {
+            text-decoration: underline;
+        }
+
+        .batch-results-accumulated {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .batch-result-item {
+            margin-bottom: 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>TextSum <span>Pro</span></h1>
+        <p>Sistema profesional de resumen automático de textos con inteligencia artificial</p>
+        <div class="badge-container">
+            <span class="badge">🤖 9 Modelos IA</span>
+            <span class="badge">📊 Resumen Proporcional</span>
+            <span class="badge">🌐 Extracción Web</span>
+            <span class="badge">📑 Exportación PDF</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('individual')">📄 Resumen Individual</button>
+            <button class="tab-btn" onclick="showTab('batch')">📚 Procesamiento por Lotes</button>
+            <button class="tab-btn" onclick="showTab('hierarchical')">📊 Resumen Jerárquico</button>
+            <button class="tab-btn" onclick="showTab('folder')">📁 Carpeta Completa</button>
+            <button class="tab-btn" onclick="showTab('queue')">⏳ Cola Asíncrona</button>
+            <button class="tab-btn" onclick="showTab('compare')">🔄 Comparar Modelos</button>
+        </div>
+
+        <!-- Tab: Individual -->
+        <div id="tab-individual" class="tab-content active">
+            <div class="main-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="icon">✏️</span>
+                        <div>
+                            <h2>Entrada de Texto</h2>
+                            <p>Pega tu texto para generar un resumen inteligente</p>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>🤖 Modelo de IA</label>
+                        <select id="modeloSelect">
+                            <optgroup label="🚀 Modelos Rápidos">
+                                <option value="t5_small">⚡ T5-Small - Muy rápido (3⭐)</option>
+                                <option value="textrank">📋 TextRank - Extractivo, sin GPU (3⭐)</option>
+                            </optgroup>
+                            <optgroup label="🎯 Modelos de Calidad">
+                                <option value="bart_cnn" selected>🎯 BART-Large-CNN - Excelente calidad (5⭐)</option>
+                                <option value="pegasus">🌟 Pegasus-CNN - Calidad excepcional (5⭐)</option>
+                                <option value="t5_base">📊 T5-Base - Balance calidad/velocidad (4⭐)</option>
+                            </optgroup>
+                            <optgroup label="📚 Modelos para Textos Largos">
+                                <option value="long_t5">📖 LongT5 - Hasta 16k tokens (4⭐)</option>
+                                <option value="led_large">📑 LED-Large - Hasta 16k tokens (4⭐)</option>
+                                <option value="bigbird_pegasus">🦜 BigBird-Pegasus - Hasta 4k tokens (4⭐)</option>
+                            </optgroup>
+                            <optgroup label="🔧 Modelos Experimentales">
+                                <option value="gpt2">🤖 GPT-2 - Generativo (3⭐)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>📏 Proporción del Resumen (% del texto original)</label>
+                        <select id="longitudSelect">
+                            <option value="0.2">20% del texto original (Muy corto)</option>
+                            <option value="0.3">30% del texto original</option>
+                            <option value="0.4" selected>40% del texto original (Recomendado)</option>
+                            <option value="0.5">50% del texto original</option>
+                            <option value="0.6">60% del texto original (Largo)</option>
+                            <option value="0.7">70% del texto original</option>
+                            <option value="0.8">80% del texto original (Muy largo)</option>
+                        </select>
+                    </div>
+                    <textarea id="textoInput" rows="12" placeholder="Pega tu texto aquí (mínimo 50 caracteres)..."></textarea>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="resumirTexto()">✨ Generar Resumen</button>
+                        <button class="btn btn-secondary" onclick="limpiar()">🗑️ Limpiar</button>
+                    </div>
+                </div>
+
+                <!-- Fuentes Externas -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="icon">🌐</span>
+                        <div>
+                            <h2>Fuentes Externas</h2>
+                            <p>Resume desde URL o archivo local</p>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>🤖 Modelo para URL</label>
+                        <select id="modeloUrlSelect">
+                            <optgroup label="🚀 Modelos Rápidos">
+                                <option value="t5_small">⚡ T5-Small - Muy rápido</option>
+                                <option value="textrank">📋 TextRank - Extractivo, sin límite</option>
+                            </optgroup>
+                            <optgroup label="🎯 Modelos de Calidad">
+                                <option value="bart_cnn" selected>🎯 BART-Large-CNN - Excelente calidad</option>
+                                <option value="pegasus">🌟 Pegasus-CNN - Calidad excepcional</option>
+                                <option value="t5_base">📊 T5-Base - Balance</option>
+                            </optgroup>
+                            <optgroup label="📚 Modelos para Textos Largos">
+                                <option value="long_t5">📖 LongT5 - Hasta 16k tokens</option>
+                                <option value="led_large">📑 LED-Large - Hasta 16k tokens</option>
+                                <option value="bigbird_pegasus">🦜 BigBird-Pegasus</option>
+                            </optgroup>
+                            <optgroup label="🔧 Modelos Experimentales">
+                                <option value="gpt2">🤖 GPT-2 - Generativo</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>📏 Proporción para URL</label>
+                        <select id="longitudUrlSelect">
+                            <option value="0.2">20% del texto original (Corto)</option>
+                            <option value="0.3">30%</option>
+                            <option value="0.4" selected>40% (Recomendado)</option>
+                            <option value="0.5">50%</option>
+                            <option value="0.6">60% (Largo)</option>
+                            <option value="0.7">70%</option>
+                            <option value="0.8">80% (Muy largo)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>🔗 URL del artículo</label>
+                        <input type="text" id="urlInput" placeholder="https://ejemplo.com/articulo">
+                    </div>
+                    <button class="btn btn-primary" onclick="resumirURL()">🌐 Extraer y Resumir</button>
+                    
+                    <hr>
+                    
+                    <div class="form-group">
+                        <label>🤖 Modelo para Archivo</label>
+                        <select id="modeloArchivoSelect">
+                            <optgroup label="🚀 Modelos Rápidos">
+                                <option value="t5_small">⚡ T5-Small - Muy rápido</option>
+                                <option value="textrank">📋 TextRank - Extractivo, sin límite</option>
+                            </optgroup>
+                            <optgroup label="🎯 Modelos de Calidad">
+                                <option value="bart_cnn" selected>🎯 BART-Large-CNN - Excelente calidad</option>
+                                <option value="pegasus">🌟 Pegasus-CNN - Calidad excepcional</option>
+                                <option value="t5_base">📊 T5-Base - Balance</option>
+                            </optgroup>
+                            <optgroup label="📚 Modelos para Textos Largos">
+                                <option value="long_t5">📖 LongT5 - Hasta 16k tokens</option>
+                                <option value="led_large">📑 LED-Large - Hasta 16k tokens</option>
+                                <option value="bigbird_pegasus">🦜 BigBird-Pegasus</option>
+                            </optgroup>
+                            <optgroup label="🔧 Modelos Experimentales">
+                                <option value="gpt2">🤖 GPT-2 - Generativo</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>📏 Proporción para Archivo</label>
+                        <select id="longitudArchivoSelect">
+                            <option value="0.2">20% del texto original</option>
+                            <option value="0.4" selected>40% (Recomendado)</option>
+                            <option value="0.6">60%</option>
+                            <option value="0.8">80%</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>📁 Subir archivo (TXT o PDF)</label>
+                        <input type="file" id="archivoInput" accept=".txt,.pdf">
+                    </div>
+                    <button class="btn btn-primary" onclick="resumirArchivo()">📄 Procesar Archivo</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Batch -->
+        <div id="tab-batch" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="icon">📚</span>
+                    <div>
+                        <h2>Procesamiento por Lotes</h2>
+                        <p>Resume múltiples textos o URLs - Los resultados aparecerán en la sección inferior</p>
+                    </div>
+                </div>
+                
+                <div class="main-grid" style="grid-template-columns: 1fr 1fr; gap: 28px;">
+                    <div>
+                        <div class="form-group">
+                            <label>🤖 Modelo de IA</label>
+                            <select id="batchModelo" onchange="mostrarInfoModelo()">
+                                <optgroup label="🚀 Modelos Rápidos">
+                                    <option value="t5_small">⚡ T5-Small - Muy rápido</option>
+                                    <option value="textrank">📋 TextRank - Extractivo</option>
+                                </optgroup>
+                                <optgroup label="🎯 Modelos de Calidad">
+                                    <option value="bart_cnn" selected>🎯 BART-Large-CNN - Excelente calidad</option>
+                                    <option value="pegasus">🌟 Pegasus-CNN - Calidad excepcional</option>
+                                    <option value="t5_base">📊 T5-Base - Balance</option>
+                                </optgroup>
+                            </select>
+                            <div id="infoModeloBatch" style="font-size: 12px; color: #64748b; margin-top: 5px;">🎯 BART: Excelente calidad</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>📏 Proporción del Resumen</label>
+                            <select id="longitudBatchSelect">
+                                <option value="0.2">20% del texto original</option>
+                                <option value="0.3">30%</option>
+                                <option value="0.4" selected>40% (Recomendado)</option>
+                                <option value="0.5">50%</option>
+                                <option value="0.6">60%</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>📋 Tipo de entrada</label>
+                            <select id="batchInputType" onchange="cambiarTipoEntrada()">
+                                <option value="text">Texto por línea</option>
+                                <option value="url">URL por línea</option>
+                                <option value="mixed">Mixto (detección automática)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label id="batchInputLabel">📝 Textos (uno por línea)</label>
+                            <textarea id="batchInput" rows="12" placeholder='Ejemplos:
+El cambio climático es uno de los mayores desafíos que enfrenta la humanidad en el siglo XXI. Los científicos advierten que debemos reducir las emisiones de carbono urgentemente para evitar consecuencias catastróficas.
+https://www.bbc.com/mundo
+La inteligencia artificial está revolucionando todos los sectores de la sociedad, desde la medicina hasta la educación.'></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>📁 O subir archivo</label>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="file" id="batchFileInput" accept=".txt,.csv,.json" style="flex: 1;">
+                                <button class="btn btn-secondary" onclick="cargarArchivoBatch()">📂 Cargar</button>
+                            </div>
+                        </div>
+                        
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="procesarBatch()" id="batchProcesarBtn">🚀 Procesar Lote</button>
+                            <button class="btn btn-danger" onclick="cancelarBatch()" id="batchCancelarBtn" style="display: none;">🛑 Cancelar</button>
+                            <button class="btn btn-secondary" onclick="limpiarBatch()">🗑️ Limpiar</button>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="progress-bar">
+                            <div id="batchProgressFill" class="progress-fill" style="width: 0%;">0%</div>
+                        </div>
+                        <p id="batchProgressText" style="text-align: center; font-size: 13px; color: #64748b;">Esperando para comenzar...</p>
+                        
+                        <div id="batchStats" style="display: none; background: #f8fafc; border-radius: 12px; padding: 12px; margin-bottom: 20px;">
+                            <div style="display: flex; gap: 15px; justify-content: space-around; flex-wrap: wrap;">
+                                <div><strong>📊 Total:</strong> <span id="statTotal">0</span></div>
+                                <div><strong>✅ Éxito:</strong> <span id="statExito">0</span></div>
+                                <div><strong>❌ Error:</strong> <span id="statError">0</span></div>
+                                <div><strong>⏳ Pendiente:</strong> <span id="statPendiente">0</span></div>
+                                <div><strong>⏱️ Tiempo restante:</strong> <span id="statTiempo">--</span></div>
+                            </div>
+                        </div>
+                        
+                        <div id="batchResultados" style="max-height: 500px; overflow-y: auto;"></div>
+                        
+                        <div class="btn-group" style="margin-top: 20px;" id="batchExportBtns" style="display: none;">
+                            <button class="btn btn-success" onclick="exportarBatchCSV()">📊 Exportar CSV</button>
+                            <button class="btn btn-success" onclick="exportarBatchJSON()">📋 Exportar JSON</button>
+                            <button class="btn btn-success" onclick="exportarBatchZIP()">📦 Exportar ZIP (PDFs)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Jerárquico -->
+        <div id="tab-hierarchical" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="icon">📊</span>
+                    <div>
+                        <h2>Resumen Jerárquico</h2>
+                        <p>Genera múltiples niveles de resumen del mismo texto</p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Modelo</label>
+                    <select id="hierModelo">
+                        <option value="bart_cnn">BART-Large-CNN</option>
+                        <option value="pegasus">Pegasus-CNN</option>
+                        <option value="t5_base">T5-Base</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Texto largo</label>
+                    <textarea id="hierTexto" rows="10" placeholder="Ingresa un texto largo..."></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="resumirJerarquico()">🎯 Generar</button>
+                <div id="hierResultados"></div>
+            </div>
+        </div>
+
+        <!-- Tab: Carpeta -->
+        <div id="tab-folder" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="icon">📁</span>
+                    <div>
+                        <h2>Procesar Carpeta Completa</h2>
+                        <p>Resume todos los documentos de una carpeta</p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Modelo</label>
+                    <select id="folderModelo">
+                        <option value="t5_small">T5-Small</option>
+                        <option value="t5_base">T5-Base</option>
+                        <option value="bart_cnn">BART-Large-CNN</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Ruta de la carpeta</label>
+                    <input type="text" id="folderPath" placeholder="C:/ruta/de/la/carpeta">
+                </div>
+                <button class="btn btn-primary" onclick="procesarCarpeta()">🚀 Procesar</button>
+                <div id="folderResultados"></div>
+            </div>
+        </div>
+
+        <!-- Tab: Cola -->
+        <div id="tab-queue" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="icon">⏳</span>
+                    <div>
+                        <h2>Cola de Procesamiento Asíncrona</h2>
+                        <p>Envía tareas en segundo plano</p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Contenido</label>
+                    <textarea id="queueInput" rows="5" placeholder="Texto o URL..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Tipo</label>
+                    <select id="queueType">
+                        <option value="text">Texto</option>
+                        <option value="url">URL</option>
+                    </select>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="submitToQueue()">📤 Enviar</button>
+                    <button class="btn btn-secondary" onclick="verEstadoCola()">👁️ Estado</button>
+                </div>
+                <div id="queueStatus"></div>
+            </div>
+        </div>
+
+        <!-- Tab: Comparar -->
+        <div id="tab-compare" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="icon">🔄</span>
+                    <div>
+                        <h2>Comparar Modelos</h2>
+                        <p>Evalúa todos los modelos con el mismo texto</p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Texto de prueba</label>
+                    <textarea id="compareTexto" rows="8" placeholder="Ingresa el texto..."></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="compararTodosModelos()">🔍 Comparar</button>
+                <div id="compareResultados"></div>
+            </div>
+        </div>
+
+        <!-- Resultados Globales -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">📌</span>
+                <div>
+                    <h2>Resultados</h2>
+                    <p>Resúmenes generados por el sistema</p>
+                </div>
+            </div>
+            <div id="resultadoArea">
+                <div class="result-container">
+                    <div class="result-text" style="color: #94a3b8; text-align: center;">
+                        Selecciona una opción para comenzar...
+                    </div>
+                </div>
+            </div>
+            
+            <div id="progressContainer" style="display: none; margin-top: 20px;">
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill" style="width: 0%;">0%</div>
+                </div>
+                <p id="progressText" style="text-align: center; margin-top: 10px; font-size: 14px; color: #64748b;">Procesando...</p>
+            </div>
+            
+            <div style="margin-top: 16px;">
+                <button class="btn btn-success" id="exportarPdfBtn" style="display: none;" onclick="exportarPDF()">📑 Exportar a PDF</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>TextSum Pro | Desarrollado con Flask, Transformers y Sumy</p>
+        </div>
+    </div>
+
+    <div class="loader-overlay" id="loader">
+        <div class="loader-card">
+            <div class="spinner"></div>
+            <p>Procesando... esto puede tomar unos segundos</p>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // VARIABLES GLOBALES
+        // ============================================
+        let ultimoResumen = null;
+        let ultimoModelo = null;
+        let ultimoTitulo = null;
+        let ultimoPreview = null;
+
+        let batchActivo = false;
+        let batchCancelado = false;
+        let batchResultados = [];
+        let batchItems = [];
+
+        // ============================================
+        // FUNCIONES GENERALES
+        // ============================================
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            if (event && event.target) event.target.classList.add('active');
+        }
+
+        function mostrarLoader(mostrar) {
+            document.getElementById('loader').style.display = mostrar ? 'flex' : 'none';
+            if (!mostrar) {
+                mostrarProgreso(false);
+            }
+        }
+
+        function mostrarProgreso(mostrar, mensaje = "Procesando...") {
+            const container = document.getElementById('progressContainer');
+            if (mostrar) {
+                container.style.display = 'block';
+                actualizarProgreso(0, mensaje);
+            } else {
+                container.style.display = 'none';
+                actualizarProgreso(0, "");
+            }
+        }
+
+        function actualizarProgreso(porcentaje, mensaje = null) {
+            const fill = document.getElementById('progressFill');
+            const text = document.getElementById('progressText');
+            porcentaje = Math.min(100, Math.max(0, porcentaje));
+            fill.style.width = porcentaje + '%';
+            fill.textContent = Math.round(porcentaje) + '%';
+            if (mensaje) text.textContent = mensaje;
+        }
+
+        function mostrarResultadoGlobal(resumen, modelo, compresion, tituloMostrar, preview, esAcumulativo = false) {
+            const resultadoArea = document.getElementById('resultadoArea');
+            
+            const resultadoHTML = `
+                <div class="batch-result-item">
+                    <div class="result-header">
+                        <div class="result-badges">
+                            <span class="result-badge result-badge-info">🧠 ${modelo}</span>
+                            <span class="result-badge result-badge-success">📊 Compresión: ${compresion}</span>
+                        </div>
+                    </div>
+                    <div class="result-title">${tituloMostrar}</div>
+                    <div class="result-original-preview">${(preview || '').replace(/\n/g, ' ').substring(0, 300)}${(preview || '').length > 300 ? '...' : ''}</div>
+                    <div class="result-text">${(resumen || "No se generó resumen").replace(/\n/g, '<br>')}</div>
+                </div>
+            `;
+            
+            if (esAcumulativo) {
+                const existingContainer = resultadoArea.querySelector('.batch-results-accumulated');
+                if (existingContainer) {
+                    existingContainer.insertAdjacentHTML('beforeend', resultadoHTML);
+                } else {
+                    resultadoArea.innerHTML = `<div class="batch-results-accumulated">${resultadoHTML}</div>`;
+                }
+            } else {
+                resultadoArea.innerHTML = `<div class="batch-results-accumulated">${resultadoHTML}</div>`;
+            }
+            
+            document.getElementById('exportarPdfBtn').style.display = 'inline-flex';
+            ultimoResumen = resumen;
+            ultimoModelo = modelo;
+            ultimoTitulo = tituloMostrar;
+            ultimoPreview = preview;
+        }
+
+        function limpiarResultadosAcumulados() {
+            const resultadoArea = document.getElementById('resultadoArea');
+            resultadoArea.innerHTML = '<div class="result-container"><div class="result-text" style="color: #94a3b8; text-align: center;">Procesando lote... Los resultados aparecerán aquí al finalizar cada ítem</div></div>';
+        }
+
+        function mostrarErrorGlobal(error) {
+            document.getElementById('resultadoArea').innerHTML = `
+                <div class="result-container">
+                    <div class="result-text" style="color: #dc2626;">❌ Error: ${error}</div>
+                </div>
+            `;
+            document.getElementById('exportarPdfBtn').style.display = 'none';
+            mostrarProgreso(false);
+        }
+
+        // ============================================
+        // RESUMEN INDIVIDUAL (TEXTO)
+        // ============================================
+
+        async function resumirTexto() {
+            const texto = document.getElementById('textoInput').value;
+            const modelo = document.getElementById('modeloSelect').value;
+            const longitud = document.getElementById('longitudSelect').value;
+
+            if (!texto || texto.length < 50) {
+                mostrarErrorGlobal('El texto debe tener al menos 50 caracteres');
+                return;
+            }
+
+            mostrarLoader(true);
+            mostrarProgreso(true, "Analizando texto...");
+            
+            let progresoInterval = setInterval(() => {
+                const fill = document.getElementById('progressFill');
+                let currentWidth = parseInt(fill.style.width) || 0;
+                if (currentWidth < 90) {
+                    const nuevoWidth = currentWidth + 10;
+                    fill.style.width = nuevoWidth + '%';
+                    fill.textContent = nuevoWidth + '%';
+                    document.getElementById('progressText').textContent = `Procesando... ${nuevoWidth}%`;
+                }
+            }, 500);
+            
+            try {
+                const response = await fetch('/resumir', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ texto, modelo, longitud })
+                });
+                const data = await response.json();
+                clearInterval(progresoInterval);
+                actualizarProgreso(100, "¡Completado!");
+
+                if (data.exito) {
+                    let tituloMostrar = "📝 Texto original (inicio):";
+                    let preview = texto.substring(0, 300) + (texto.length > 300 ? '...' : '');
+                    mostrarResultadoGlobal(data.resumen, data.modelo, data.comprension, tituloMostrar, preview, false);
+                } else {
+                    mostrarErrorGlobal(data.error);
+                }
+            } catch (error) {
+                clearInterval(progresoInterval);
+                mostrarErrorGlobal('Error de conexión: ' + error.message);
+            } finally {
+                setTimeout(() => {
+                    mostrarProgreso(false);
+                    mostrarLoader(false);
+                }, 500);
+            }
+        }
+
+        // ============================================
+        // RESUMEN URL
+        // ============================================
+
+        async function resumirURL() {
+            const url = document.getElementById('urlInput').value;
+            const modelo = document.getElementById('modeloUrlSelect').value;
+            const longitud = document.getElementById('longitudUrlSelect').value;
+
+            if (!url) {
+                mostrarErrorGlobal('Ingresa una URL válida');
+                return;
+            }
+
+            mostrarLoader(true);
+            mostrarProgreso(true, "Conectando con la URL...");
+            actualizarProgreso(10, "Extrayendo contenido...");
+
+            setTimeout(() => actualizarProgreso(30, "Analizando contenido..."), 500);
+            setTimeout(() => actualizarProgreso(50, "Procesando texto..."), 1000);
+
+            try {
+                const response = await fetch('/resumir_url', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url, modelo, longitud })
+                });
+                actualizarProgreso(80, "Generando resumen...");
+                const data = await response.json();
+
+                if (data.exito) {
+                    actualizarProgreso(100, "¡Completado!");
+                    let tituloMostrar = `🔗 URL: ${data.titulo || 'Sin título'}`;
+                    let preview = url;
+                    mostrarResultadoGlobal(data.resumen, data.modelo, data.comprension, tituloMostrar, preview, false);
+                } else {
+                    mostrarErrorGlobal(data.error || "Error al procesar la URL");
+                }
+            } catch (error) {
+                mostrarErrorGlobal('Error de conexión: ' + error.message);
+            } finally {
+                setTimeout(() => {
+                    mostrarProgreso(false);
+                    mostrarLoader(false);
+                }, 800);
+            }
+        }
+
+        // ============================================
+        // RESUMEN ARCHIVO
+        // ============================================
+
+        async function resumirArchivo() {
+            const archivo = document.getElementById('archivoInput').files[0];
+            const modelo = document.getElementById('modeloArchivoSelect').value;
+            const longitud = document.getElementById('longitudArchivoSelect').value;
+
+            if (!archivo) {
+                mostrarErrorGlobal('Selecciona un archivo');
+                return;
+            }
+
+            mostrarLoader(true);
+            mostrarProgreso(true, "Cargando archivo...");
+            actualizarProgreso(10, "Leyendo archivo...");
+
+            const formData = new FormData();
+            formData.append('archivo', archivo);
+            formData.append('modelo', modelo);
+            formData.append('longitud', longitud);
+
+            const tamanoMB = archivo.size / (1024 * 1024);
+            const tiempoEstimado = Math.min(30000, Math.max(5000, tamanoMB * 2000));
+            let progresoInterval = setInterval(() => {
+                const fill = document.getElementById('progressFill');
+                let currentWidth = parseInt(fill.style.width) || 10;
+                if (currentWidth < 80) {
+                    const nuevoWidth = currentWidth + 5;
+                    fill.style.width = nuevoWidth + '%';
+                    fill.textContent = nuevoWidth + '%';
+                    document.getElementById('progressText').textContent = `Procesando archivo (${Math.round(nuevoWidth)}%)...`;
+                }
+            }, tiempoEstimado / 15);
+
+            try {
+                const response = await fetch('/procesar_archivo', { method: 'POST', body: formData });
+                clearInterval(progresoInterval);
+                actualizarProgreso(90, "Generando resumen final...");
+                const data = await response.json();
+
+                if (data.exito) {
+                    actualizarProgreso(100, "¡Completado!");
+                    let tituloMostrar = `📁 Archivo: ${archivo.name}`;
+                    let preview = `Nombre: ${archivo.name} (${(archivo.size / 1024).toFixed(2)} KB)`;
+                    mostrarResultadoGlobal(data.resumen, data.modelo, data.comprension, tituloMostrar, preview, false);
+                } else {
+                    mostrarErrorGlobal(data.error || "Error procesando archivo");
+                }
+            } catch (error) {
+                clearInterval(progresoInterval);
+                mostrarErrorGlobal('Error: ' + error.message);
+            } finally {
+                setTimeout(() => {
+                    mostrarProgreso(false);
+                    mostrarLoader(false);
+                }, 500);
+            }
+        }
+
+        // ============================================
+        // PROCESAMIENTO POR LOTES (VERSIÓN COMPLETA)
+        // ============================================
+
+        function mostrarInfoModelo() {
+            const modelo = document.getElementById('batchModelo').value;
+            const info = {
+                't5_small': '⚡ T5-Small: Muy rápido (~2-3s/ítem)',
+                'textrank': '📋 TextRank: Extractivo (~1-2s/ítem)',
+                'bart_cnn': '🎯 BART: Excelente calidad (~5-10s/ítem)',
+                'pegasus': '🌟 Pegasus: Calidad excepcional (~8-15s/ítem)',
+                't5_base': '📊 T5-Base: Balance (~5-8s/ítem)'
+            };
+            document.getElementById('infoModeloBatch').innerHTML = info[modelo] || 'Selecciona un modelo';
+        }
+
+        function cambiarTipoEntrada() {
+            const tipo = document.getElementById('batchInputType').value;
+            const label = document.getElementById('batchInputLabel');
+            if (tipo === 'text') {
+                label.innerHTML = '📝 Textos (uno por línea) - mínimo 50 caracteres';
+            } else if (tipo === 'url') {
+                label.innerHTML = '🔗 URLs (uno por línea)';
+            } else {
+                label.innerHTML = '📝 Textos y URLs (detección automática)';
+            }
+        }
+
+        function cargarArchivoBatch() {
+            const file = document.getElementById('batchFileInput').files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('batchInput').value = e.target.result;
+                mostrarInfoBatch(`✅ Archivo ${file.name} cargado`);
+            };
+            reader.readAsText(file, 'UTF-8');
+            document.getElementById('batchFileInput').value = '';
+        }
+
+        function mostrarInfoBatch(mensaje) {
+            const resultadosDiv = document.getElementById('batchResultados');
+            resultadosDiv.innerHTML = `<div class="result-container" style="text-align: center; color: #10b981;">${mensaje}</div>`;
+            setTimeout(() => {
+                if (!batchActivo) {
+                    resultadosDiv.innerHTML = '';
+                }
+            }, 2000);
+        }
+
+        function mostrarErrorBatch(mensaje) {
+            const resultadosDiv = document.getElementById('batchResultados');
+            resultadosDiv.innerHTML = `<div class="result-container" style="text-align: center; color: #dc2626;">❌ ${mensaje}</div>`;
+        }
+
+        function actualizarProgresoBatch(porcentaje, mensaje) {
+            const fill = document.getElementById('batchProgressFill');
+            const text = document.getElementById('batchProgressText');
+            porcentaje = Math.min(100, Math.max(0, porcentaje));
+            fill.style.width = porcentaje + '%';
+            fill.textContent = Math.round(porcentaje) + '%';
+            text.textContent = mensaje;
+        }
+
+        function actualizarEstadisticasBatch() {
+            const total = batchItems.length;
+            const completados = batchResultados.filter(r => r.estado === 'completado').length;
+            const errores = batchResultados.filter(r => r.estado === 'error').length;
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statExito').textContent = completados;
+            document.getElementById('statError').textContent = errores;
+            document.getElementById('statPendiente').textContent = total - completados - errores;
+        }
+
+        function renderizarResultadosBatch() {
+            const container = document.getElementById('batchResultados');
+            if (!container) return;
+            
+            if (batchResultados.length === 0) {
+                container.innerHTML = '<div class="result-container" style="text-align: center;">Los resultados aparecerán aquí...</div>';
+                return;
+            }
+            
+            let html = '<div style="display: flex; flex-direction: column; gap: 16px;">';
+            for (const r of batchResultados) {
+                const estadoIcono = r.estado === 'completado' ? '✅' : (r.estado === 'error' ? '❌' : '⏳');
+                const estadoColor = r.estado === 'completado' ? '#10b981' : (r.estado === 'error' ? '#dc2626' : '#f59e0b');
+                
+                html += `
+                    <div style="background: white; border-radius: 12px; padding: 16px; border: 1px solid #e2e8f0;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                            <span style="color: ${estadoColor};">${estadoIcono} <strong>${r.tipo === 'url' ? '🔗 URL' : '📝 Texto'} ${r.indice}</strong></span>
+                            <span style="font-size: 12px;">${r.tiempo ? `⏱️ ${r.tiempo}s` : ''} ${r.compresion ? `📊 ${r.compresion}` : ''}</span>
+                        </div>
+                        ${r.estado === 'completado' ? `
+                            <details>
+                                <summary style="cursor: pointer; color: #2a5298;">📄 Ver resumen</summary>
+                                <div style="margin-top: 8px; padding: 12px; background: #f8fafc; border-radius: 8px; font-size: 13px; line-height: 1.6;">
+                                    ${(r.resumen || "Sin resumen").replace(/\n/g, '<br>')}
+                                </div>
+                                <button class="btn btn-secondary" style="margin-top: 8px; padding: 4px 8px; font-size: 11px;" onclick="exportarItemPDF(${r.indice - 1})">📑 Exportar PDF</button>
+                            </details>
+                        ` : (r.estado === 'error' ? `<div style="color: #dc2626;">❌ Error: ${r.error}</div>` : `<div style="color: #f59e0b;">⏳ Procesando...</div>`)}
+                    </div>
+                `;
+            }
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        async function procesarBatch() {
+            if (batchActivo) {
+                mostrarErrorBatch('Ya hay un proceso en ejecución');
+                return;
+            }
+            
+            const inputText = document.getElementById('batchInput').value;
+            const tipoEntrada = document.getElementById('batchInputType').value;
+            const modelo = document.getElementById('batchModelo').value;
+            const longitud = document.getElementById('longitudBatchSelect').value;
+            
+            let lineas = inputText.split('\n').filter(line => line.trim().length > 0);
+            if (lineas.length === 0) {
+                mostrarErrorBatch('Ingresa al menos un texto o URL');
+                return;
+            }
+            
+            batchItems = [];
+            for (let linea of lineas) {
+                linea = linea.trim();
+                if (tipoEntrada === 'text') {
+                    if (linea.length < 50) {
+                        mostrarErrorBatch(`Texto ignorado: debe tener al menos 50 caracteres`);
+                        continue;
+                    }
+                    batchItems.push({ tipo: 'text', contenido: linea });
+                } else if (tipoEntrada === 'url') {
+                    batchItems.push({ tipo: 'url', contenido: linea });
+                } else {
+                    if (linea.startsWith('http://') || linea.startsWith('https://')) {
+                        batchItems.push({ tipo: 'url', contenido: linea });
+                    } else {
+                        if (linea.length < 50) {
+                            mostrarErrorBatch(`Texto ignorado: debe tener al menos 50 caracteres`);
+                            continue;
+                        }
+                        batchItems.push({ tipo: 'text', contenido: linea });
+                    }
+                }
+            }
+            
+            if (batchItems.length === 0) {
+                mostrarErrorBatch('No hay elementos válidos para procesar');
+                return;
+            }
+            
+            batchActivo = true;
+            batchCancelado = false;
+            batchResultados = [];
+            
+            document.getElementById('batchProcesarBtn').style.display = 'none';
+            document.getElementById('batchCancelarBtn').style.display = 'inline-flex';
+            document.getElementById('batchStats').style.display = 'block';
+            document.getElementById('batchExportBtns').style.display = 'none';
+            document.getElementById('batchResultados').innerHTML = '';
+            
+            actualizarEstadisticasBatch();
+            limpiarResultadosAcumulados();
+            
+            const tiempoInicio = Date.now();
+            
+            for (let i = 0; i < batchItems.length; i++) {
+                if (batchCancelado) {
+                    mostrarInfoBatch('🛑 Cancelado por el usuario');
+                    break;
+                }
+                
+                const item = batchItems[i];
+                actualizarProgresoBatch((i / batchItems.length) * 100, `Procesando ${i+1}/${batchItems.length}: ${item.tipo === 'url' ? 'URL' : 'Texto'}...`);
+                
+                const itemInicio = Date.now();
+                
+                batchResultados.push({
+                    indice: i + 1,
+                    tipo: item.tipo,
+                    contenido: item.contenido,
+                    estado: 'procesando',
+                    resumen: null,
+                    error: null,
+                    modelo: modelo,
+                    compresion: null,
+                    tiempo: null
+                });
+                renderizarResultadosBatch();
+                
+                try {
+                    let endpoint = item.tipo === 'url' ? '/resumir_url' : '/resumir';
+                    let body = item.tipo === 'url' 
+                        ? { url: item.contenido, modelo: modelo, longitud: longitud }
+                        : { texto: item.contenido, modelo: modelo, longitud: longitud };
+                    
+                    const response = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(body)
+                    });
+                    const data = await response.json();
+                    const itemTiempo = ((Date.now() - itemInicio) / 1000).toFixed(1);
+                    
+                    if (data.exito) {
+                        batchResultados[i] = {
+                            ...batchResultados[i],
+                            estado: 'completado',
+                            resumen: data.resumen,
+                            compresion: data.comprension,
+                            tiempo: itemTiempo,
+                            titulo: data.titulo
+                        };
+                        
+                        // Mostrar en área global acumulada
+                        let tituloMostrar = item.tipo === 'text' 
+                            ? `📝 Texto ${i+1} (inicio):` 
+                            : `🔗 URL ${i+1}: ${data.titulo || item.contenido.substring(0, 50)}`;
+                        let preview = item.tipo === 'text' 
+                            ? item.contenido.substring(0, 300) + (item.contenido.length > 300 ? '...' : '')
+                            : item.contenido;
+                        mostrarResultadoGlobal(data.resumen, data.modelo, data.comprension, tituloMostrar, preview, true);
+                    } else {
+                        batchResultados[i] = {
+                            ...batchResultados[i],
+                            estado: 'error',
+                            error: data.error || 'Error desconocido',
+                            tiempo: itemTiempo
+                        };
+                        
+                        // Mostrar error en área global
+                        const resultadoArea = document.getElementById('resultadoArea');
+                        const errorHTML = `
+                            <div class="batch-result-item" style="border-left: 4px solid #dc2626;">
+                                <div class="result-header">
+                                    <div class="result-badges">
+                                        <span class="result-badge result-badge-info">🧠 ${modelo}</span>
+                                        <span class="result-badge" style="background: #fee2e2; color: #dc2626;">❌ Error</span>
+                                    </div>
+                                </div>
+                                <div class="result-title">${item.tipo === 'text' ? '📝 Texto' : '🔗 URL'} ${i+1}</div>
+                                <div class="result-original-preview">${(item.tipo === 'text' ? item.contenido.substring(0, 200) : item.contenido).replace(/\n/g, ' ')}</div>
+                                <div class="result-text" style="color: #dc2626;">❌ Error: ${data.error || 'Error desconocido'}</div>
+                            </div>
+                        `;
+                        const existingContainer = resultadoArea.querySelector('.batch-results-accumulated');
+                        if (existingContainer) {
+                            existingContainer.insertAdjacentHTML('beforeend', errorHTML);
+                        } else {
+                            resultadoArea.innerHTML = `<div class="batch-results-accumulated">${errorHTML}</div>`;
+                        }
+                    }
+                } catch (error) {
+                    batchResultados[i] = {
+                        ...batchResultados[i],
+                        estado: 'error',
+                        error: error.message,
+                        tiempo: ((Date.now() - itemInicio) / 1000).toFixed(1)
+                    };
+                    
+                    const resultadoArea = document.getElementById('resultadoArea');
+                    const errorHTML = `
+                        <div class="batch-result-item" style="border-left: 4px solid #dc2626;">
+                            <div class="result-header">
+                                <div class="result-badges">
+                                    <span class="result-badge result-badge-info">🧠 ${modelo}</span>
+                                    <span class="result-badge" style="background: #fee2e2; color: #dc2626;">❌ Error</span>
+                                </div>
+                            </div>
+                            <div class="result-title">${item.tipo === 'text' ? '📝 Texto' : '🔗 URL'} ${i+1}</div>
+                            <div class="result-original-preview">${(item.tipo === 'text' ? item.contenido.substring(0, 200) : item.contenido).replace(/\n/g, ' ')}</div>
+                            <div class="result-text" style="color: #dc2626;">❌ Error: ${error.message}</div>
+                        </div>
+                    `;
+                    const existingContainer = resultadoArea.querySelector('.batch-results-accumulated');
+                    if (existingContainer) {
+                        existingContainer.insertAdjacentHTML('beforeend', errorHTML);
+                    } else {
+                        resultadoArea.innerHTML = `<div class="batch-results-accumulated">${errorHTML}</div>`;
+                    }
+                }
+                
+                renderizarResultadosBatch();
+                actualizarEstadisticasBatch();
+                document.getElementById('exportarPdfBtn').style.display = 'none';
+                
+                const tiempoTranscurrido = (Date.now() - tiempoInicio) / 1000;
+                const itemsCompletados = batchResultados.length;
+                const tiempoPorItem = itemsCompletados > 0 ? tiempoTranscurrido / itemsCompletados : 0;
+                const itemsRestantes = batchItems.length - itemsCompletados;
+                const tiempoRestante = tiempoPorItem * itemsRestantes;
+                
+                const minutos = Math.floor(tiempoRestante / 60);
+                const segundos = Math.floor(tiempoRestante % 60);
+                document.getElementById('statTiempo').textContent = minutos > 0 ? `${minutos}m ${segundos}s` : `${segundos}s`;
+            }
+            
+            actualizarProgresoBatch(100, '¡Procesamiento completado!');
+            batchActivo = false;
+            document.getElementById('batchProcesarBtn').style.display = 'inline-flex';
+            document.getElementById('batchCancelarBtn').style.display = 'none';
+            document.getElementById('batchExportBtns').style.display = 'flex';
+            
+            const totalExito = batchResultados.filter(r => r.estado === 'completado').length;
+            const totalError = batchResultados.filter(r => r.estado === 'error').length;
+            mostrarInfoBatch(`✅ Completado: ${totalExito} éxitos, ${totalError} errores`);
+        }
+
+        function cancelarBatch() {
+            if (batchActivo) {
+                batchCancelado = true;
+                mostrarInfoBatch('🛑 Cancelando...');
+            }
+        }
+
+        function limpiarBatch() {
+            if (batchActivo) {
+                cancelarBatch();
+                setTimeout(() => limpiarBatch(), 1000);
+                return;
+            }
+            
+            document.getElementById('batchInput').value = '';
+            document.getElementById('batchFileInput').value = '';
+            document.getElementById('batchResultados').innerHTML = '';
+            document.getElementById('batchStats').style.display = 'none';
+            document.getElementById('batchExportBtns').style.display = 'none';
+            actualizarProgresoBatch(0, 'Esperando...');
+            batchResultados = [];
+            batchItems = [];
+            
+            document.getElementById('resultadoArea').innerHTML = '<div class="result-container"><div class="result-text" style="color: #94a3b8; text-align: center;">Selecciona una opción para comenzar...</div></div>';
+            
+            mostrarInfoBatch('🧹 Todo limpiado');
+        }
+
+        function exportarItemPDF(index) {
+            const item = batchResultados[index];
+            if (!item || item.estado !== 'completado') return;
+            
+            fetch('/exportar_pdf', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    titulo: `${item.tipo === 'text' ? 'Texto' : 'URL'} ${item.indice}`,
+                    resumen: item.resumen,
+                    modelo: item.modelo
+                })
+            }).then(response => response.blob()).then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `resumen_${item.indice}.pdf`;
+                a.click();
+                window.URL.revokeObjectURL(url);
+            }).catch(error => console.error(error));
+        }
+
+        async function exportarBatchCSV() {
+            const completados = batchResultados.filter(r => r.estado === 'completado');
+            if (completados.length === 0) {
+                mostrarErrorBatch('No hay resultados para exportar');
+                return;
+            }
+            
+            let csv = '"Índice","Tipo","Contenido/Título","Resumen","Compresión","Tiempo (s)"\n';
+            for (const r of completados) {
+                const contenido = r.tipo === 'url' ? (r.titulo || r.contenido) : r.contenido.substring(0, 100);
+                csv += `"${r.indice}","${r.tipo}","${contenido.replace(/"/g, '""')}","${r.resumen.replace(/"/g, '""').substring(0, 500)}","${r.compresion}","${r.tiempo}"\n`;
+            }
+            
+            const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `batch_resultados_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            mostrarInfoBatch('✅ CSV exportado');
+        }
+
+        async function exportarBatchJSON() {
+            const completados = batchResultados.filter(r => r.estado === 'completado');
+            if (completados.length === 0) {
+                mostrarErrorBatch('No hay resultados para exportar');
+                return;
+            }
+            
+            const exportData = completados.map(r => ({
+                indice: r.indice,
+                tipo: r.tipo,
+                contenido: r.tipo === 'url' ? r.contenido : r.contenido.substring(0, 200),
+                titulo: r.titulo || null,
+                resumen: r.resumen,
+                compresion: r.compresion,
+                tiempo_segundos: r.tiempo,
+                modelo: r.modelo,
+                fecha: new Date().toISOString()
+            }));
+            
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `batch_resultados_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            mostrarInfoBatch('✅ JSON exportado');
+        }
+
+        async function exportarBatchZIP() {
+            const completados = batchResultados.filter(r => r.estado === 'completado');
+            if (completados.length === 0) {
+                mostrarErrorBatch('No hay resultados para exportar');
+                return;
+            }
+            
+            mostrarInfoBatch('📦 Generando ZIP...');
+            
+            if (typeof JSZip === 'undefined') {
+                const script = document.createElement('script');
+                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+                script.onload = () => exportarBatchZIP();
+                document.head.appendChild(script);
+                return;
+            }
+            
+            const zip = new JSZip();
+            for (const r of completados) {
+                const response = await fetch('/exportar_pdf', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        titulo: `${r.tipo === 'text' ? 'Texto' : 'URL'} ${r.indice}`,
+                        resumen: r.resumen,
+                        modelo: r.modelo
+                    })
+                });
+                const blob = await response.blob();
+                zip.file(`resumen_${r.indice}.pdf`, blob);
+            }
+            
+            const content = await zip.generateAsync({ type: 'blob' });
+            const url = URL.createObjectURL(content);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `batch_pdfs_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.zip`;
+            a.click();
+            URL.revokeObjectURL(url);
+            mostrarInfoBatch(`✅ ZIP exportado con ${completados.length} PDFs`);
+        }
+
+        // ============================================
+        // RESUMEN JERÁRQUICO
+        // ============================================
+
+        async function resumirJerarquico() {
+            const texto = document.getElementById('hierTexto').value;
+            const modelo = document.getElementById('hierModelo').value;
+            if (!texto || texto.length < 100) {
+                mostrarErrorGlobal('El texto debe tener al menos 100 caracteres');
+                return;
+            }
+            mostrarLoader(true);
+            mostrarProgreso(true, "Generando resumen jerárquico...");
+            
+            try {
+                const response = await fetch('/resumir_jerarquico', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ texto, modelo, niveles: ['short', 'medium', 'long'] })
+                });
+                const data = await response.json();
+                if (data.exito) {
+                    actualizarProgreso(100, "¡Completado!");
+                    let resumenCompleto = "";
+                    const nombres = { short: '📄 Corto (20%)', medium: '📑 Medio (40%)', long: '📚 Largo (60%)' };
+                    for (const [nivel, contenido] of Object.entries(data.niveles)) {
+                        resumenCompleto += `<br><strong>${nombres[nivel]}:</strong><br>${contenido.resumen}<br>`;
+                    }
+                    let tituloMostrar = "📊 Resumen Jerárquico";
+                    let preview = texto.substring(0, 300) + (texto.length > 300 ? '...' : '');
+                    mostrarResultadoGlobal(resumenCompleto, modelo, "Múltiples niveles", tituloMostrar, preview, false);
+                    document.getElementById('hierResultados').innerHTML = `<div class="result-container">✅ Resumen generado - ver arriba</div>`;
+                }
+            } catch (error) {
+                mostrarErrorGlobal('Error: ' + error.message);
+            } finally {
+                setTimeout(() => {
+                    mostrarProgreso(false);
+                    mostrarLoader(false);
+                }, 500);
+            }
+        }
+
+        // ============================================
+        // PROCESAR CARPETA
+        // ============================================
+
+        async function procesarCarpeta() {
+            const carpeta = document.getElementById('folderPath').value;
+            const modelo = document.getElementById('folderModelo').value;
+            const longitud = document.getElementById('longitudSelect').value;
+            if (!carpeta) {
+                mostrarErrorGlobal('Ingresa la ruta de la carpeta');
+                return;
+            }
+            mostrarLoader(true);
+            mostrarProgreso(true, "Procesando carpeta...");
+            
+            try {
+                const response = await fetch('/procesar_carpeta', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ carpeta_path: carpeta, modelo, longitud })
+                });
+                const data = await response.json();
+                if (data.exito) {
+                    actualizarProgreso(100, "¡Completado!");
+                    let resumenCompleto = `<strong>✅ Procesados:</strong> ${data.exitosos}/${data.total} archivos<br><br>`;
+                    data.resultados.slice(0, 5).forEach(r => {
+                        if (r.exito) {
+                            resumenCompleto += `<strong>📄 ${r.archivo}:</strong><br>${r.resumen.substring(0, 300)}...<br><br>`;
+                        }
+                    });
+                    let tituloMostrar = "📁 Procesamiento de carpeta";
+                    let preview = `Carpeta: ${carpeta} - ${data.total} archivos`;
+                    mostrarResultadoGlobal(resumenCompleto, modelo, `${data.exitosos}/${data.total} archivos`, tituloMostrar, preview, false);
+                    document.getElementById('folderResultados').innerHTML = `<div class="result-container">✅ Carpeta procesada - ver arriba</div>`;
+                }
+            } catch (error) {
+                mostrarErrorGlobal('Error: ' + error.message);
+            } finally {
+                setTimeout(() => {
+                    mostrarProgreso(false);
+                    mostrarLoader(false);
+                }, 500);
+            }
+        }
+
+        // ============================================
+        // COLA DE PROCESAMIENTO
+        // ============================================
+
+        async function submitToQueue() {
+            const content = document.getElementById('queueInput').value;
+            const type = document.getElementById('queueType').value;
+            const priority = parseInt(document.getElementById('queuePriority').value);
+            if (!content) return;
+            try {
+                const response = await fetch('/queue/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type, content, priority })
+                });
+                const data = await response.json();
+                if (data.exito) {
+                    mostrarErrorGlobal(`✅ Tarea encolada con ID: ${data.job_id}`);
+                    setTimeout(() => verEstadoCola(), 1000);
+                }
+            } catch (error) {
+                mostrarErrorGlobal('Error: ' + error.message);
+            }
+        }
+
+        async function verEstadoCola() {
+            try {
+                const response = await fetch('/queue/all');
+                const data = await response.json();
+                if (data.exito) {
+                    let html = `<h3>Estado de la Cola</h3><p>Pendientes: ${data.pendientes}</p>`;
+                    data.jobs.slice(0, 5).forEach(job => {
+                        const estado = job.status === 'completed' ? '✅' : job.status === 'failed' ? '❌' : '⏳';
+                        html += `<div class="model-card">${estado} <strong>${job.id}</strong> - ${job.type} - ${job.status}</div>`;
+                    });
+                    document.getElementById('queueStatus').innerHTML = html;
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        // ============================================
+        // COMPARAR MODELOS
+        // ============================================
+
+        async function compararTodosModelos() {
+            const texto = document.getElementById('compareTexto').value;
+            if (!texto || texto.length < 50) {
+                mostrarErrorGlobal('Ingresa texto para comparar (mínimo 50 caracteres)');
+                return;
+            }
+            mostrarLoader(true);
+            mostrarProgreso(true, "Comparando modelos...");
+            
+            try {
+                const response = await fetch('/comparar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ texto })
+                });
+                const data = await response.json();
+                let html = '<div class="comparison-grid">';
+                const nombres = {
+                    'bart_cnn': 'BART ⭐⭐⭐⭐⭐',
+                    'pegasus': 'Pegasus ⭐⭐⭐⭐⭐',
+                    't5_base': 'T5-Base ⭐⭐⭐⭐',
+                    't5_small': 'T5-Small ⭐⭐⭐',
+                    'textrank': 'TextRank ⭐⭐⭐'
+                };
+                let resumenComparacion = "";
+                for (const [modelo, resultado] of Object.entries(data.resultados)) {
+                    if (resultado.exito) {
+                        resumenComparacion += `<br><strong>${nombres[modelo] || modelo}:</strong><br>${resultado.resumen.substring(0, 300)}...<br>`;
+                        html += `
+                            <div class="model-card">
+                                <div class="model-name">${nombres[modelo] || modelo}</div>
+                                <div class="model-summary">${resultado.resumen.substring(0, 150)}...</div>
+                                <div class="text-muted">Compresión: ${resultado.comprension}</div>
+                            </div>
+                        `;
+                    }
+                }
+                html += '</div>';
+                document.getElementById('compareResultados').innerHTML = html;
+                let tituloMostrar = "🔄 Comparación de modelos";
+                let preview = texto.substring(0, 300) + (texto.length > 300 ? '...' : '');
+                mostrarResultadoGlobal(resumenComparacion, "Múltiples modelos", "Comparativa", tituloMostrar, preview, false);
+            } catch (error) {
+                mostrarErrorGlobal('Error: ' + error.message);
+            } finally {
+                setTimeout(() => {
+                    mostrarProgreso(false);
+                    mostrarLoader(false);
+                }, 500);
+            }
+        }
+
+        // ============================================
+        // EXPORTAR PDF
+        // ============================================
+
+        async function exportarPDF() {
+            if (!ultimoResumen) {
+                mostrarErrorGlobal('No hay resumen para exportar');
+                return;
+            }
+            try {
+                const response = await fetch('/exportar_pdf', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ titulo: ultimoTitulo || 'Resumen', resumen: ultimoResumen, modelo: ultimoModelo })
+                });
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `resumen_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.pdf`;
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        // ============================================
+        // LIMPIAR TODO
+        // ============================================
+
+        function limpiar() {
+            document.getElementById('textoInput').value = '';
+            document.getElementById('urlInput').value = '';
+            document.getElementById('batchInput').value = '';
+            document.getElementById('hierTexto').value = '';
+            document.getElementById('folderPath').value = '';
+            document.getElementById('queueInput').value = '';
+            document.getElementById('compareTexto').value = '';
+            document.getElementById('archivoInput').value = '';
+            document.getElementById('resultadoArea').innerHTML = '<div class="result-container"><div class="result-text" style="color: #94a3b8; text-align: center;">Selecciona una opción para comenzar...</div></div>';
+            document.getElementById('batchResultados').innerHTML = '';
+            document.getElementById('hierResultados').innerHTML = '';
+            document.getElementById('folderResultados').innerHTML = '';
+            document.getElementById('queueStatus').innerHTML = '';
+            document.getElementById('compareResultados').innerHTML = '';
+            document.getElementById('exportarPdfBtn').style.display = 'none';
+            mostrarProgreso(false);
+            ultimoResumen = null;
+        }
+
+        // Auto-refresh cola
+        setInterval(() => {
+            if (document.getElementById('tab-queue').classList.contains('active')) {
+                verEstadoCola();
+            }
+        }, 3000);
+    </script>
+</body>
+</html>
